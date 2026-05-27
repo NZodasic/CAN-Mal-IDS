@@ -1,0 +1,113 @@
+# configs/config.yaml
+# Canonical configuration for new_architecture_two_distillation_methods_lcsmc_fl
+# All paths are relative to `paths.project_root` unless they start with `/`.
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Paths
+# ─────────────────────────────────────────────────────────────────────────────
+paths:
+  project_root: "/content/drive/MyDrive/ML_DL_datasets/lightweight_fl"
+  dataset: "datasets/road_multi_label.csv"
+  split_script: "code/nguyen_tac_phan_chia_data_client.py"
+  fl_config_script: "code/unified_fl_config.py"
+  output_root: "my_solutions"
+  results_subdir: "results"
+  checkpoints_subdir: "checkpoints"
+  plots_subdir: "plots"
+  logs_subdir: "logs"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Runtime
+# ─────────────────────────────────────────────────────────────────────────────
+runtime:
+  random_seed: 42
+  use_cuda: true
+  use_mixed_precision: false
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Federated Learning
+# ─────────────────────────────────────────────────────────────────────────────
+fl:
+  num_rounds: 100
+  local_epochs: 1
+  client_fraction: 1.0
+  learning_rate_personalized: 1.0e-3
+  learning_rate_proxy: 1.0e-3
+  weight_decay: 1.0e-5
+  optimizer_name: adam
+
+  # Non-IID Dirichlet partitioning
+  dirichlet_alpha: 0.5
+  min_samples_per_client: 200
+  partition_retry: 25
+  rebalance_tolerance_ratio: 0.20
+
+  # IO
+  checkpoint_every: 10
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Evaluation
+# ─────────────────────────────────────────────────────────────────────────────
+evaluation:
+  test_size: 0.2
+  multilabel_threshold: 0.5
+  metric_average_multiclass: macro
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Model Architecture
+# ─────────────────────────────────────────────────────────────────────────────
+model:
+  personalized_base_channels: 96
+  personalized_num_blocks: 4
+  proxy_base_channels: 48
+  proxy_num_blocks: 3
+  dropout: 0.2
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Distillation — Method 1: Personalized → Proxy  (weak-to-strong, confidence-gated)
+# ─────────────────────────────────────────────────────────────────────────────
+distillation:
+  p2p:
+    epochs: 1
+    temperature_start: 6.0
+    temperature_end: 2.0
+    alpha_start: 0.7
+    alpha_end: 0.2
+    label_smoothing: 0.1
+    confidence_threshold: 0.55
+    confidence_sharpness: 12.0
+    min_confidence_weight: 0.0
+
+  # Method 2: Global Proxy → Personalized  (strong-to-weak, DKD + hint)
+  g2p:
+    epochs: 1
+    temperature: 4.0
+    ce_weight: 1.0
+    kd_weight: 1.0
+    dkd_alpha: 1.0
+    dkd_beta: 8.0
+    hint_weight: 20.0
+    hint_layers: 3
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Scenarios
+# Each entry creates one ScenarioConfig.
+# ─────────────────────────────────────────────────────────────────────────────
+scenarios:
+  - name: scenario_10_clients
+    num_clients: 10
+    batch_size: 2048
+    local_epochs: 1
+    num_rounds: 100
+
+  - name: scenario_20_clients
+    num_clients: 20
+    batch_size: 1024
+    local_epochs: 1
+    num_rounds: 100
+
+  - name: scenario_50_clients
+    num_clients: 50
+    batch_size: 512
+    local_epochs: 1
+    num_rounds: 100
