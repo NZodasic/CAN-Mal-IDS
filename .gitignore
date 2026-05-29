@@ -1,13 +1,5 @@
 .agents
 .venv
-__pycache__
+__pycache__/
 *.pyc
-project/configs/__init__.py
-project/data/__init__.py
-project/__init__.py
-project/models/__init__.py
-project/pruning/__init__.py
-project/training/__init__.py
-project/training/distillation/__init__.py
-project/utils/__init__.py
-project/XAI/__init__.py
+my_solutions/
